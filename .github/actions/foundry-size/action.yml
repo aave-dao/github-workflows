@@ -23,7 +23,7 @@ runs:
         fi
 
         if ! run_ids="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow_id}/runs" \
-          -f branch="$BASE_REF" -f status=success -F per_page=30 \
+          -f branch="$BASE_REF" -f status=success -F per_page=100 \
           | jq -r --arg repo "$GITHUB_REPOSITORY" \
             '.workflow_runs[] | select(.head_repository.full_name == $repo and .event != "pull_request" and .event != "pull_request_target") | .id')"; then
           echo "::warning::Could not list workflow runs on ${BASE_REF}; skipping ${ARTIFACT_NAME} download"
