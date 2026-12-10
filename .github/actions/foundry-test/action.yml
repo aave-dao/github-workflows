@@ -68,14 +68,25 @@ runs:
         fi
 
         # push: diff against the previous head of the branch
+        # merge_group: diff against the base of the merge group
         base=""
-        if [[ "$EVENT_NAME" == "push" && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]]; then
-          if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
-            && ! git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "$BEFORE_SHA"; then
-            echo "::error::CHANGED mode could not fetch the previous head of the branch"
+        event_base=""
+        if [[ "$EVENT_NAME" == "push" ]]; then
+          event_base="$BEFORE_SHA"
+        elif [[ "$EVENT_NAME" == "merge_group" ]]; then
+          event_base="$MERGE_GROUP_BASE_SHA"
+          if [[ ! "$event_base" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::CHANGED mode could not read the base of the merge group"
             exit 1
           fi
-          base="$BEFORE_SHA"
+        fi
+        if [[ "$event_base" =~ ^[0-9a-f]{40}$ && ! "$event_base" =~ ^0+$ ]]; then
+          if ! git cat-file -e "${event_base}^{commit}" 2>/dev/null \
+            && ! git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "$event_base"; then
+            echo "::error::CHANGED mode could not fetch the commit to compare against"
+            exit 1
+          fi
+          base="$event_base"
         fi
 
         # everything else: diff against the first parent, which for a pull request is the base of its merge commit
@@ -120,5 +131,6 @@ runs:
       env:
         EVENT_NAME: ${{ github.event_name }}
         BEFORE_SHA: ${{ github.event.before }}
+        MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         FORGE_SNAPSHOT_CHECK: ${{ inputs.FORGE_SNAPSHOT_CHECK }}
         FOUNDRY_PROFILE: ${{ inputs.FOUNDRY_PROFILE }}
