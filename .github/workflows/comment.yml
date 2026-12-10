@@ -14,7 +14,7 @@ jobs:
   artifacts:
     name: Generate artifacts matrix
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.id != '' }}
+    if: ${{ github.event.workflow_run.id != '' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'pull_request_target') }}
     permissions:
       actions: read
       pull-requests: read

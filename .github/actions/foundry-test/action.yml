@@ -12,6 +12,9 @@ inputs:
   FOUNDRY_PROFILE:
     description: "The foundry profile to use"
     default: "default"
+  ZKSYNC:
+    description: "Removed, zksync is no longer supported"
+    default: "false"
 
 outputs:
   testStatus:
@@ -26,6 +29,13 @@ runs:
       shell: bash
       run: |
         echo "::error::MODE must be ALL or CHANGED"
+        exit 1
+
+    - name: Reject zksync
+      if: ${{ inputs.ZKSYNC == 'true' }}
+      shell: bash
+      run: |
+        echo "::error::ZKSYNC is no longer supported"
         exit 1
 
     # in all mode we simply run all tests
@@ -52,13 +62,20 @@ runs:
         set +e
         set -uo pipefail
 
+        if [[ "$EVENT_NAME" == "pull_request_target" ]]; then
+          echo "::error::CHANGED mode does not support pull_request_target"
+          exit 1
+        fi
+
         # push: diff against the previous head of the branch
         base=""
         if [[ "$EVENT_NAME" == "push" && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]]; then
-          if git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
-            || git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "$BEFORE_SHA"; then
-            base="$BEFORE_SHA"
+          if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null \
+            && ! git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "$BEFORE_SHA"; then
+            echo "::error::CHANGED mode could not fetch the previous head of the branch"
+            exit 1
           fi
+          base="$BEFORE_SHA"
         fi
 
         # everything else: diff against the first parent, which for a pull request is the base of its merge commit
@@ -66,7 +83,8 @@ runs:
           if ! git rev-parse -q --verify 'HEAD^1' > /dev/null; then
             git fetch --quiet --no-tags --no-recurse-submodules --depth=2 origin "$(git rev-parse HEAD)"
           fi
-          if [[ "$EVENT_NAME" == pull_request* ]] && ! git rev-parse -q --verify 'HEAD^2' > /dev/null; then
+          if [[ "$EVENT_NAME" == "pull_request" ]] \
+            && { [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]] || ! git rev-parse -q --verify 'HEAD^2' > /dev/null; }; then
             echo "::error::CHANGED mode requires the merge commit of the pull request to be checked out"
             exit 1
           fi
