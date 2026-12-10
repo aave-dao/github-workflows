@@ -4,11 +4,13 @@ description: Compares gas on default branch against the pr
 runs:
   using: "composite"
   steps:
-    - uses: aave-dao/action-foundry-gas-diff@main
+    - uses: aave-dao/action-foundry-gas-diff@cda16f5932a0967ab8a67a0e55222abbc124bf10 # main
       id: gas
 
     - name: Prepare comment
       if: ${{ !contains(steps.gas.outputs.report, 'Seems like you are not measuring gas of any operations yet.') }}
       shell: bash
+      env:
+        REPORT: ${{ steps.gas.outputs.report }}
       run: |
-        printf '%s' "${{ steps.gas.outputs.report }}" > /tmp/content/gas.txt
+        printf '%s' "$REPORT" > /tmp/content/gas.txt

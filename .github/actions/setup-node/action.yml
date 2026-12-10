@@ -9,23 +9,23 @@ runs:
       shell: bash
       run: |
         if [ -f yarn.lock ]; then
-            echo "PACKAGE_MANAGER=yarn" >> $GITHUB_ENV
+            echo "PACKAGE_MANAGER=yarn" >> "$GITHUB_ENV"
         fi
 
         if [ -f pnpm-lock.yaml ]; then
-            echo "PACKAGE_MANAGER=pnpm" >> $GITHUB_ENV
+            echo "PACKAGE_MANAGER=pnpm" >> "$GITHUB_ENV"
         fi
 
         if [ -f package-lock.json ]; then
-            echo "PACKAGE_MANAGER=npm" >> $GITHUB_ENV
+            echo "PACKAGE_MANAGER=npm" >> "$GITHUB_ENV"
         fi
 
         if [ -f bun.lockb ]; then
-            echo "PACKAGE_MANAGER=bun" >> $GITHUB_ENV
+            echo "PACKAGE_MANAGER=bun" >> "$GITHUB_ENV"
         fi
 
         if [ -f bun.lock ]; then
-            echo "PACKAGE_MANAGER=bun" >> $GITHUB_ENV
+            echo "PACKAGE_MANAGER=bun" >> "$GITHUB_ENV"
         fi
 
     - name: Determine Runtime-Version (node)
@@ -33,26 +33,26 @@ runs:
       shell: bash
       run: |
         if [ -f package.json ]; then
-          echo "NODE_VERSION_FILE=package.json" >> $GITHUB_ENV
+          echo "NODE_VERSION_FILE=package.json" >> "$GITHUB_ENV"
         fi
 
         if [ -f .tool-versions ]; then
-          echo "NODE_VERSION_FILE=.tool-versions" >> $GITHUB_ENV
+          echo "NODE_VERSION_FILE=.tool-versions" >> "$GITHUB_ENV"
         fi
 
         if [ -f .node-version ]; then
-          echo "NODE_VERSION_FILE=.node-version" >> $GITHUB_ENV
+          echo "NODE_VERSION_FILE=.node-version" >> "$GITHUB_ENV"
         fi
 
         if [ -f .nvmrc ]; then
-          echo "NODE_VERSION_FILE=.nvmrc" >> $GITHUB_ENV
+          echo "NODE_VERSION_FILE=.nvmrc" >> "$GITHUB_ENV"
         fi
 
-    - uses: pnpm/action-setup@d648c2dd069001a242c621c8306af467f150e99d
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       if: ${{ env.PACKAGE_MANAGER == 'pnpm' }}
 
     - name: Setup Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         registry-url: "https://registry.npmjs.org"
         node-version-file: ${{ env.NODE_VERSION_FILE }}
@@ -79,20 +79,20 @@ runs:
       shell: bash
       run: |
         if [ -f package.json ]; then
-          echo "BUN_VERSION_FILE=package.json" >> $GITHUB_ENV
+          echo "BUN_VERSION_FILE=package.json" >> "$GITHUB_ENV"
         fi
 
         if [ -f .tool-versions ]; then
-          echo "BUN_VERSION_FILE=.tool-versions" >> $GITHUB_ENV
+          echo "BUN_VERSION_FILE=.tool-versions" >> "$GITHUB_ENV"
         fi
 
         if [ -f .bun-version ]; then
-          echo "BUN_VERSION_FILE=.bun-version" >> $GITHUB_ENV
+          echo "BUN_VERSION_FILE=.bun-version" >> "$GITHUB_ENV"
         fi
 
     - name: Setup Bun
       if: ${{ env.PACKAGE_MANAGER == 'bun' }}
-      uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # pin@v2
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:
         bun-version-file: ${{ env.BUN_VERSION_FILE }}
 
