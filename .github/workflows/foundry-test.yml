@@ -41,11 +41,10 @@ jobs:
       ### Setup ###
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          # CHANGED mode fetches the commit it compares against
+          persist-credentials: ${{ inputs.mode == 'CHANGED' }}
           submodules: recursive
           token: ${{ github.token }}
-          # CHANGED mode diffs against the previous head of the branch
-          fetch-depth: ${{ inputs.mode == 'CHANGED' && '0' || '1' }}
 
       # ubuntu-24.04 images since 20261004 ship with ~13G free on /, which the 15G
       # swapfile below exhausts and leaves nothing for the foundry install.
