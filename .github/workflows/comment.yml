@@ -77,8 +77,9 @@ jobs:
             if [[ "$candidate" =~ ^[1-9][0-9]*$ ]]; then
               verified_pr="$candidate"
             fi
-          elif [[ "$pr_count" -eq 0 && -n "$WORKFLOW_RUN_HEAD_OWNER" && -n "$WORKFLOW_RUN_HEAD_BRANCH" && -n "$WORKFLOW_RUN_HEAD_SHA" && -n "$WORKFLOW_RUN_HEAD_REPO" && -n "$WORKFLOW_RUN_CREATED_AT" ]]; then
+          elif [[ "$WORKFLOW_RUN_EVENT" == "pull_request" && "$pr_count" -eq 0 && -n "$WORKFLOW_RUN_HEAD_OWNER" && -n "$WORKFLOW_RUN_HEAD_BRANCH" && -n "$WORKFLOW_RUN_HEAD_SHA" && -n "$WORKFLOW_RUN_HEAD_REPO" && -n "$WORKFLOW_RUN_CREATED_AT" ]]; then
             # Fork prs omit workflow_run.pull_requests; resolve uniquely via the GitHub API
+            # Not done for pull_request_target, where the head fields of the run describe the base branch
             # A pr opened after the run started cannot be the one that triggered it
             # Closed prs are listed too, so that a second pr of the same commit is never picked in place of a closed one
             matched="$(gh api -X GET --paginate "repos/${GITHUB_REPOSITORY}/pulls" \
