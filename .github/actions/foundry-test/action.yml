@@ -71,7 +71,19 @@ runs:
         # merge_group: diff against the base of the merge group
         base=""
         event_base=""
-        if [[ "$EVENT_NAME" == "push" ]]; then
+        if [[ "$EVENT_NAME" == "push" && "$BEFORE_SHA" =~ ^0+$ ]]; then
+          # push that creates a branch: diff against the default branch
+          if [[ -z "$DEFAULT_BRANCH" ]] \
+            || ! git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "refs/heads/${DEFAULT_BRANCH}"; then
+            echo "::error::CHANGED mode could not fetch the default branch"
+            exit 1
+          fi
+          event_base="$(git rev-parse FETCH_HEAD)"
+          if [[ "$event_base" == "$(git rev-parse HEAD)" ]]; then
+            echo "::error::CHANGED mode has no commit to compare against"
+            exit 1
+          fi
+        elif [[ "$EVENT_NAME" == "push" ]]; then
           event_base="$BEFORE_SHA"
         elif [[ "$EVENT_NAME" == "merge_group" ]]; then
           event_base="$MERGE_GROUP_BASE_SHA"
@@ -131,6 +143,7 @@ runs:
       env:
         EVENT_NAME: ${{ github.event_name }}
         BEFORE_SHA: ${{ github.event.before }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         FORGE_SNAPSHOT_CHECK: ${{ inputs.FORGE_SNAPSHOT_CHECK }}
         FOUNDRY_PROFILE: ${{ inputs.FOUNDRY_PROFILE }}
