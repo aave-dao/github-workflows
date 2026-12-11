@@ -43,11 +43,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: aave-dao/github-workflows/.github/actions/setup-node@main
 
-      - uses: aave-dao/action-rpc-env@main
+      - uses: aave-dao/action-rpc-env@371661fdbe8ce397c071539a957ff81fa31623fe # main
         with:
           ALCHEMY_API_KEY: ${{ secrets.ALCHEMY_API_KEY }}
 

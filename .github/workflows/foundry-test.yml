@@ -39,8 +39,10 @@ jobs:
       FOUNDRY_PROFILE: ${{ inputs.foundryProfile }}
     steps:
       ### Setup ###
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # CHANGED mode fetches the commit it compares against
+          persist-credentials: ${{ inputs.mode == 'CHANGED' }}
           submodules: recursive
           token: ${{ github.token }}
 
@@ -60,7 +62,7 @@ jobs:
           sudo swapon /swapfile
           sudo swapon --show
 
-      - uses: aave-dao/action-rpc-env@main
+      - uses: aave-dao/action-rpc-env@371661fdbe8ce397c071539a957ff81fa31623fe # main
         with:
           ALCHEMY_API_KEY: ${{ secrets.ALCHEMY_API_KEY }}
           QUICKNODE_TOKEN: ${{ secrets.QUICKNODE_TOKEN }}

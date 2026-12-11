@@ -48,6 +48,32 @@ jobs:
       RPC_MAINNET: ${{ secrets.RPC_MAINNET }}
 ```
 
+## Comment
+
+`comment` workflow:
+
+- posts each `*.txt` file of the `content*` artifacts of a pull request run as a comment on that pr
+- updates its comments in place on recurrent runs
+- skips runs that were not triggered by a pull request
+
+It is supposed to be called from a `workflow_run` workflow, which needs to grant `actions: read` and `pull-requests: write`.
+
+```yml
+on:
+  workflow_run:
+    workflows: [Test]
+    types:
+      - completed
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    uses: aave-dao/github-workflows/.github/workflows/comment.yml@main
+```
+
 ## Draft release
 
 `draft-release` workflow:
