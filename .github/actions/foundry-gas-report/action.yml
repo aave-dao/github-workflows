@@ -9,6 +9,8 @@ runs:
 
     - name: Prepare comment
       if: ${{ !contains(steps.gas.outputs.report, 'Seems like you are not measuring gas of any operations yet.') }}
+      # a report too large for an environment variable cannot be posted as a comment either
+      continue-on-error: true
       shell: bash
       env:
         REPORT: ${{ steps.gas.outputs.report }}

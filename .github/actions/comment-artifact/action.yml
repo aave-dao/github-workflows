@@ -8,6 +8,11 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # the pr is resolved by the comment workflow; a file left here must not reach older versions of it
+    - name: Remove pr number
+      shell: bash
+      run: rm -f /tmp/content/pr_number.txt
+
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: content${{ inputs.nameSuffix }}
